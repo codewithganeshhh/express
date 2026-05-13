@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dynamic CRUD App</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        input{
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button{
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        table{
+            width: 60%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td{
+            border: 1px solid black;
+        }
+
+        th, td{
+            padding: 10px;
+            text-align: center;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<h1>User Management System</h1>
+
+<input type="text" id="name" placeholder="Enter Name">
+<input type="number" id="userId" placeholder="Enter User ID">
+
+<br><br>
+
+<button onclick="getUsers()">GET Users</button>
+<button onclick="addUser()">ADD User</button>
+<button onclick="updateUser()">UPDATE User</button>
+<button onclick="deleteUser()">DELETE User</button>
+
+<h2>Users List</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+        </tr>
+    </thead>
+
+    <tbody id="userTable">
+
+    </tbody>
+
+</table>
+
+<script>
+
+
+// GET USERS
+async function getUsers() {
+
+    const res = await fetch("/users");
+
+    const users = await res.json();
+
+    const table = document.getElementById("userTable");
+
+    table.innerHTML = "";
+
+    users.forEach(user => {
+
+        table.innerHTML += `
+        
+        <tr>
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+        </tr>
+
+        `;
+    });
+}
+
+
+
+// ADD USER
+async function addUser() {
+
+    const name = document.getElementById("name").value;
+
+    if(name === ""){
+        alert("Please Enter Name");
+        return;
+    }
+
+    await fetch("/users", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({ name })
+
+    });
+
+    document.getElementById("name").value = "";
+
+    getUsers();
+}
+
+
+
+// UPDATE USER
+async function updateUser() {
+
+    const id = document.getElementById("userId").value;
+
+    const name = document.getElementById("name").value;
+
+    if(id === "" || name === ""){
+        alert("Enter ID and Name");
+        return;
+    }
+
+    await fetch(`/users/${id}`, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({ name })
+
+    });
+
+    document.getElementById("name").value = "";
+    document.getElementById("userId").value = "";
+
+    getUsers();
+}
+
+
+
+// DELETE USER
+async function deleteUser() {
+
+    const id = document.getElementById("userId").value;
+
+    if(id === ""){
+        alert("Please Enter User ID");
+        return;
+    }
+
+    await fetch(`/users/${id}`, {
+
+        method: "DELETE"
+
+    });
+
+    document.getElementById("userId").value = "";
+
+    getUsers();
+}
+
+
+
+// LOAD USERS AUTOMATICALLY
+getUsers();
+
+</script>
+
+</body>
+</html>
